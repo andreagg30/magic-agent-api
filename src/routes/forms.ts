@@ -24,7 +24,6 @@ router.put(
 router.get("/", formController.getForms);
 router.get(
   "/:id",
-  requireAuth,
   formIdParamValidator,
   validateRequest,
   formController.getFormById,

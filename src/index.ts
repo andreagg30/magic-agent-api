@@ -25,7 +25,7 @@ import blogRouter from "./routes/blogs.js";
 import courseRouter from "./routes/courses.js";
 // Create the Express application
 const app = express();
-const port = 3000;
+const port = 3001;
 
 // Middleware to parse incoming JSON requests
 app.use(express.json());

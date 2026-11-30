@@ -116,6 +116,11 @@ export const saveProposalValidator = [
     .bail()
     .matches(/T\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/)
     .withMessage("expirationDate debe incluir hora y zona horaria"),
+  body("oldPrice").customSanitizer((value) =>
+    value === null || (typeof value === "string" && value.trim() === "")
+      ? undefined
+      : value,
+  ),
   body("oldPrice")
     .optional()
     .isDecimal({ decimal_digits: "0,2" })
