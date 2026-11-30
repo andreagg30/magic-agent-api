@@ -77,6 +77,6 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 });
 
 // Start the server
-app.listen(port, () => {
+app.listen(port, "127.0.0.1", () => {
   console.log(`Server is running on port ${port}`);
 });
