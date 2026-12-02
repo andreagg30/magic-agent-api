@@ -18,25 +18,16 @@ router.get(
   },
   blogController.getAll,
 );
+router.get("/", getBlogsValidator, validateRequest, blogController.getAll);
 router.use(requireAuth);
-router.get(
-  "/",
-  getBlogsValidator,
-  validateRequest,
-  blogController.getAll,
-);
+
 router.get(
   "/:id",
   blogIdParamValidator,
   validateRequest,
   blogController.getById,
 );
-router.post(
-  "/",
-  saveBlogValidator,
-  validateRequest,
-  blogController.create,
-);
+router.post("/", saveBlogValidator, validateRequest, blogController.create);
 router.put(
   "/:id",
   blogIdParamValidator,
