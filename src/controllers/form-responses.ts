@@ -1,15 +1,19 @@
 import type { Request, Response } from "express";
 import { pool } from "../database/db-connection.js";
 import formResponseService from "../services/form-responses.js";
+import mailService from "../services/mails.js";
 import { sendError, sendSuccess } from "../utils/api-response.js";
 
 async function create(req: Request, res: Response) {
   const client = await pool.connect();
+  let responseId: string | undefined;
   try {
     await client.query("BEGIN");
-    const responseId = await formResponseService.create({ ...req.body, client });
+    responseId = await formResponseService.create({ ...req.body, client });
+    if (!responseId) {
+      throw new Error("Form response creation did not return an ID");
+    }
     await client.query("COMMIT");
-    return sendSuccess({ res, statusCode: 201, message: "FormResponseCreated", data: { responseId } });
   } catch (error: any) {
     await client.query("ROLLBACK").catch(() => null);
     if (error?.code === "23503") return sendError({ res, statusCode: 404, message: "FormNotFound" });
@@ -19,6 +23,11 @@ async function create(req: Request, res: Response) {
   } finally {
     client.release();
   }
+
+  await mailService.sendFormResponseNotification(responseId).catch((error) => {
+    console.error("Form response notification email failed", { responseId, error });
+  });
+  return sendSuccess({ res, statusCode: 201, message: "FormResponseCreated", data: { responseId } });
 }
 
 async function getById(req: Request, res: Response) {

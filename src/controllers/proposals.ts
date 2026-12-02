@@ -146,28 +146,37 @@ async function remove(req: Request, res: Response) {
 
 async function select(req: Request, res: Response) {
   const client = await pool.connect();
+  let proposalId: string | null;
   try {
     await client.query("BEGIN");
-    const proposalId = await proposalService.select(req.params.id as string, req.body, client);
+    proposalId = await proposalService.select(req.params.id as string, req.body, client);
     if (!proposalId) {
       await client.query("ROLLBACK");
       return sendError({ res, statusCode: 404, message: "ProposalNotFound" });
     }
     await client.query("COMMIT");
-    let emailSent = false;
-    try {
-      await mailService.sendProposalSelected({ email: req.body.email, proposalId });
-      emailSent = true;
-    } catch (error) {
-      console.error("Proposal confirmation email failed", { proposalId, error });
-    }
-    return sendSuccess({ res, message: "ProposalSelected", data: { proposalId, emailSent } });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => null);
     return proposalError(error, res);
   } finally {
     client.release();
   }
+
+  const [confirmation, notification] = await Promise.allSettled([
+    mailService.sendProposalSelected({ email: req.body.email, proposalId }),
+    mailService.sendReservationNotification(proposalId),
+  ]);
+  if (confirmation.status === "rejected") {
+    console.error("Proposal confirmation email failed", { proposalId, error: confirmation.reason });
+  }
+  if (notification.status === "rejected") {
+    console.error("Reservation notification email failed", { proposalId, error: notification.reason });
+  }
+  return sendSuccess({
+    res,
+    message: "ProposalSelected",
+    data: { proposalId, emailSent: confirmation.status === "fulfilled" },
+  });
 }
 
 export default { create, getAll, getPublicPackages, getById, getByResponseId, update, remove, select };
