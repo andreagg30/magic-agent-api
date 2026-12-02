@@ -26,7 +26,12 @@ router.get(
   },
   proposalController.getPublicPackages,
 );
-router.use(requireAuth);
+router.get(
+  "/:id",
+  proposalIdParamValidator,
+  validateRequest,
+  proposalController.getById,
+);
 router.post(
   "/:id/selection",
   proposalIdParamValidator,
@@ -34,6 +39,7 @@ router.post(
   validateRequest,
   proposalController.select,
 );
+router.use(requireAuth);
 router.get(
   "/",
   getProposalsValidator,
@@ -45,12 +51,6 @@ router.get(
   proposalResponseIdParamValidator,
   validateRequest,
   proposalController.getByResponseId,
-);
-router.get(
-  "/:id",
-  proposalIdParamValidator,
-  validateRequest,
-  proposalController.getById,
 );
 router.post(
   "/",
