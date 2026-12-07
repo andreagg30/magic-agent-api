@@ -65,10 +65,10 @@ async function getPublicPackages(_req: Request, res: Response) {
       .filter((proposal) => proposal.isActive === true)
       .map(({
         id, name, description, total, expirationDate, oldPrice, totalType, style, images,
-        isPackage, isActive, showMainPage, addExtras, addVariations,
+        isPackage, isActive, showMainPage, addExtras, addVariations, specialBadge,
       }) => ({
         id, name, description, total, expirationDate, oldPrice, totalType, style, images,
-        isPackage, isActive, showMainPage, addExtras, addVariations,
+        isPackage, isActive, showMainPage, addExtras, addVariations, specialBadge,
       }));
     return sendSuccess({ res, data: { proposals } });
   } catch (error) {
