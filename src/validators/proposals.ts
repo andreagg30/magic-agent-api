@@ -52,6 +52,10 @@ export const selectProposalValidator = [
 ];
 
 export const getProposalsValidator = [
+  query("showAll")
+    .optional()
+    .isIn(["true", "false"])
+    .withMessage("showAll debe ser true o false"),
   query("isPackage")
     .optional()
     .isIn(["true", "false"])

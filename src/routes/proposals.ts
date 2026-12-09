@@ -14,10 +14,11 @@ const router = Router();
 router.get(
   "/",
   (req, _res, next) => {
-    const { isPackage, isReservation, parentId } = req.query;
+    const { isPackage, isReservation, parentId, showAll } = req.query;
     if (
       isPackage === "true" &&
       parentId === undefined &&
+      (showAll === undefined || showAll === "false") &&
       (isReservation === undefined || isReservation === "false")
     ) {
       return next();
