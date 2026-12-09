@@ -9,6 +9,18 @@ export type AuthRequest = Request & {
   };
 };
 
+export function verifyAccessToken(token: string) {
+  const secret = process.env.JWT_ACCESS_SECRET;
+  if (!secret) throw new Error("JWT_ACCESS_SECRET is not configured");
+
+  const claims = jwt.verify(token, secret, { algorithms: ["HS256"] });
+  if (typeof claims === "string" || typeof claims.exp !== "number"
+    || typeof claims.userId !== "string" || typeof claims.email !== "string") {
+    throw new Error("Invalid access token claims");
+  }
+  return { userId: claims.userId as string, email: claims.email as string };
+}
+
 export function requireAuth(
   req: AuthRequest,
   res: Response,
@@ -25,19 +37,7 @@ export function requireAuth(
       });
     }
 
-    const decoded = jwt.verify(
-      accessToken,
-      process.env.JWT_ACCESS_SECRET as string
-    ) as {
-      userId: string;
-      email: string;
-    };
-
-    req.user = {
-      userId: decoded.userId,
-      email: decoded.email,
-    };
-
+    req.user = verifyAccessToken(accessToken);
     next();
   } catch {
     return res.status(401).json({
